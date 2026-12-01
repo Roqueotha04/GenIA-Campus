@@ -54,4 +54,11 @@ export const levels = levelSchema.array().parse([
     accent: "level-4",
     modules: emptyModules(2),
   },
+  {
+    slug: "docentes",
+    name: "Docentes",
+    description: "Formación para docentes que quieren llevar la inteligencia artificial al aula.",
+    accent: "level-5",
+    modules: emptyModules(1),
+  },
 ]);

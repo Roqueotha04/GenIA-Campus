@@ -12,7 +12,7 @@ export function Hero() {
             Campus virtual de inteligencia artificial
           </h1>
           <p className="mt-4 max-w-xl text-base leading-relaxed text-white/75">
-            Cursos de inteligencia artificial para niños y adultos, organizados en niveles,
+            Cursos de inteligencia artificial para niños, adultos y docentes, organizados en niveles,
             módulos y clases.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">

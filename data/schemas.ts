@@ -83,7 +83,7 @@ export const courseModuleSchema = z.object({
   classes: z.array(courseClassSchema).optional(),
 });
 
-export const levelAccentSchema = z.enum(["level-1", "level-2", "level-3", "level-4"]);
+export const levelAccentSchema = z.enum(["level-1", "level-2", "level-3", "level-4", "level-5"]);
 
 export const levelSchema = z.object({
   slug: z.string().min(1),

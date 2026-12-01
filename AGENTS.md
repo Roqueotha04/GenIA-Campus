@@ -61,7 +61,7 @@ public/       logo · juegos/ (HTML)
 ```
 
 - Rutas: `/` landing · `/acceso` login · `/campus` mis cursos + niveles · `/campus/[nivel]` módulos · `/campus/[nivel]/[modulo]` curso (dinámico si existe en la base; si no, estático) · `…/gestionar` (docente/admin) · `…/gestionar/quizzes` · `…/entregas/[id]` · `…/foros/[foroId]` · `…/foros/[foroId]/[temaId]` · `…/quiz/[quizId]` · `…/juegos/[slug]` · `…/avisos` · `/campus/admin` (panel con Resumen, Usuarios y Cursos; alta en panel lateral).
-- Slugs de nivel: `nivel-1`, `nivel-2`, `nivel-3`, `adultos`. Módulos: número (niños 1–5, adultos 1–2).
+- Slugs de nivel: `nivel-1`, `nivel-2`, `nivel-3`, `adultos`, `docentes`. Módulos: número (niños 1–5, adultos 1–2, docentes 1).
 - `params` y `searchParams` son `Promise` en esta versión de Next: usar `await`.
 - Mutaciones: Server Actions en `lib/**` con `"use server"`, validación Zod y verificación de permisos al inicio; `revalidatePath` de lo que cambia. Formularios con `useActionState` + `FormStateMessage` + `SubmitButton` (o `onSubmit` cuando hay que conservar lo escrito ante errores).
 - Componentes que usan hooks, `localStorage`, Realtime o Framer Motion son Client Components (`"use client"`). El resto queda sin directiva.
