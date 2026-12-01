@@ -12,7 +12,7 @@ export default async function AccessPage() {
   if (profile && !profile.isGuest) redirect(CAMPUS_PATH);
 
   return (
-    <AuthLayout title="Acceder al campus" description="Ingresá con tu email y tu clave.">
+    <AuthLayout title="Acceder al campus" description="Ingresá con tu email o tu DNI y tu clave.">
       <LoginForm />
     </AuthLayout>
   );

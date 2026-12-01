@@ -2,13 +2,15 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin-client";
 import { createSupabaseServerClient } from "@/lib/supabase/server-client";
 import { errorState, successState, type FormState } from "@/lib/forms/form-state";
 import { CAMPUS_PATH, LOGIN_PATH, MIN_PASSWORD_LENGTH } from "./roles";
+import { mustChangePassword, PASSWORD_CHANGE_PATH, resolveLoginEmail } from "./dni-login";
 import { getSiteUrl } from "./site-url";
 
 const credentialsSchema = z.object({
-  email: z.email(),
+  identifier: z.string().trim().min(1),
   password: z.string().min(1),
 });
 
@@ -25,18 +27,26 @@ function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
+async function clearPasswordChangeRequirement(userId: string): Promise<void> {
+  await createSupabaseAdminClient().auth.admin.updateUserById(userId, {
+    app_metadata: { must_change_password: false },
+  });
+}
+
 export async function signIn(_previousState: FormState, formData: FormData): Promise<FormState> {
   const parsed = credentialsSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return errorState("Completá un email válido y tu clave.");
+  if (!parsed.success) return errorState("Completá tu email o DNI y tu clave.");
 
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.auth.signInWithPassword({
-    email: normalizeEmail(parsed.data.email),
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: resolveLoginEmail(parsed.data.identifier),
     password: parsed.data.password,
   });
 
-  if (error) return errorState("El email o la clave no coinciden. Revisalos e intentá de nuevo.");
-  redirect(CAMPUS_PATH);
+  if (error) {
+    return errorState("El usuario o la clave no coinciden. Revisalos e intentá de nuevo.");
+  }
+  redirect(mustChangePassword(data.user.app_metadata) ? PASSWORD_CHANGE_PATH : CAMPUS_PATH);
 }
 
 export async function signOut(): Promise<void> {
@@ -75,9 +85,17 @@ export async function updatePassword(
   }
 
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
+  const { data, error } = await supabase.auth.updateUser({ password: parsed.data.password });
+  if (error?.code === "same_password") {
+    return errorState("La clave nueva tiene que ser distinta de la actual. Elegí otra.");
+  }
   if (error) {
     return errorState("El link venció o ya se usó. Pedí uno nuevo desde “Olvidé mi clave”.");
+  }
+
+  if (mustChangePassword(data.user.app_metadata)) {
+    await clearPasswordChangeRequirement(data.user.id);
+    await supabase.auth.refreshSession();
   }
 
   redirect(CAMPUS_PATH);

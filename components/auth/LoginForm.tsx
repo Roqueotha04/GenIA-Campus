@@ -13,7 +13,13 @@ export function LoginForm() {
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
-      <TextField label="Email" name="email" type="email" autoComplete="email" required />
+      <TextField
+        label="Email o DNI"
+        name="identifier"
+        type="text"
+        autoComplete="username"
+        required
+      />
       <TextField
         label="Clave"
         name="password"

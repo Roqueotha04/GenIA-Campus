@@ -1,17 +1,18 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import type { Database } from "@/types/database";
+import { mustChangePassword, PASSWORD_CHANGE_PATH } from "@/lib/auth/dni-login";
 import { isGuestAccessOpen, readGuestCredentials } from "@/lib/auth/guest-access";
 import { supabasePublishableKey, supabaseUrl } from "./env";
 
 const PROTECTED_PREFIX = "/campus";
 const LOGIN_PATH = "/acceso";
 
-function redirectToLogin(request: NextRequest) {
-  const loginUrl = request.nextUrl.clone();
-  loginUrl.pathname = LOGIN_PATH;
-  loginUrl.search = "";
-  return NextResponse.redirect(loginUrl);
+function redirectTo(request: NextRequest, pathname: string) {
+  const destinationUrl = request.nextUrl.clone();
+  destinationUrl.pathname = pathname;
+  destinationUrl.search = "";
+  return NextResponse.redirect(destinationUrl);
 }
 
 async function signInAsGuest(supabase: ReturnType<typeof createServerClient<Database>>) {
@@ -40,10 +41,15 @@ export async function refreshSession(request: NextRequest) {
 
   const { data } = await supabase.auth.getClaims();
   const isSignedIn = Boolean(data?.claims);
+  const isProtectedPath = request.nextUrl.pathname.startsWith(PROTECTED_PREFIX);
 
-  if (!isSignedIn && request.nextUrl.pathname.startsWith(PROTECTED_PREFIX)) {
+  if (!isSignedIn && isProtectedPath) {
     const signedInAsGuest = await signInAsGuest(supabase);
-    if (!signedInAsGuest) return redirectToLogin(request);
+    if (!signedInAsGuest) return redirectTo(request, LOGIN_PATH);
+  }
+
+  if (isProtectedPath && mustChangePassword(data?.claims?.app_metadata)) {
+    return redirectTo(request, PASSWORD_CHANGE_PATH);
   }
 
   return response;

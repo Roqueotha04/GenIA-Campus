@@ -7,7 +7,7 @@ export function Hero() {
     <section className="surface-dark bg-navy text-white">
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-6 py-10 md:px-8 md:py-14 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
         <Reveal>
-          <p className="text-sm font-medium text-cyan">Instituto Generación IA</p>
+          <p className="text-sm font-medium text-cyan">Instituto Generación IA 2</p>
           <h1 className="mt-2 font-heading text-3xl font-bold leading-tight tracking-tight md:text-4xl">
             Campus virtual de inteligencia artificial
           </h1>
