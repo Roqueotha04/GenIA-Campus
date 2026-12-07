@@ -31,7 +31,6 @@ export type ManagedSection = Pick<TableRow<"sections">, "id" | "title" | "descri
 export type ManagedNotice = Pick<TableRow<"notices">, "id" | "title" | "body" | "created_at">;
 
 export interface CourseManagementData {
-  enrollmentKey: string;
   sections: ManagedSection[];
   notices: ManagedNotice[];
 }
@@ -42,9 +41,8 @@ const RESOURCE_COLUMNS =
 export async function loadCourseManagement(course: CourseSummary): Promise<CourseManagementData> {
   const supabase = await createSupabaseServerClient();
 
-  const [{ data: enrollmentKey }, { data: sections }, { data: resources }, { data: notices }, assignments] =
+  const [{ data: sections }, { data: resources }, { data: notices }, assignments] =
     await Promise.all([
-      supabase.rpc("course_enrollment_key", { target_course_id: course.id }),
       supabase
         .from("sections")
         .select("id, title, description, position")
@@ -68,7 +66,6 @@ export async function loadCourseManagement(course: CourseSummary): Promise<Cours
   const assignmentsById = new Map(assignments.map((assignment) => [assignment.id, assignment]));
 
   return {
-    enrollmentKey: enrollmentKey ?? "",
     sections: (sections ?? []).map((section) => ({
       ...section,
       resources: (resources ?? [])

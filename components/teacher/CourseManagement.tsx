@@ -5,7 +5,6 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { buildCourseHref, type CourseSummary } from "@/lib/courses/course-access";
 import { buildQuizManagerHref } from "@/lib/quizzes/quiz-routes";
 import type { CourseManagementData } from "@/lib/teacher/load-course-management";
-import { EnrollmentKeyPanel } from "./EnrollmentKeyPanel";
 import { NoticesManager } from "./NoticesManager";
 import { SectionsManager } from "./SectionsManager";
 
@@ -38,7 +37,6 @@ export function CourseManagement({ course, data }: CourseManagementProps) {
         </div>
       </div>
       <div className="mt-8 space-y-10">
-        <EnrollmentKeyPanel courseId={course.id} enrollmentKey={data.enrollmentKey} />
         <SectionsManager courseId={course.id} sections={data.sections} />
         <NoticesManager courseId={course.id} notices={data.notices} />
       </div>

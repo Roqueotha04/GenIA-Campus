@@ -87,25 +87,6 @@ export async function updateCourse(_previousState: FormState, formData: FormData
   return successState("Guardamos los datos del curso.");
 }
 
-export async function regenerateCourseKey(
-  _previousState: FormState,
-  formData: FormData,
-): Promise<FormState> {
-  await requireRole("admin");
-
-  const parsed = courseIdSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return errorState(firstIssueMessage(parsed.error));
-
-  const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.rpc("regenerate_enrollment_key", {
-    target_course_id: parsed.data.id,
-  });
-  if (error) return errorState(GENERIC_FAILURE_MESSAGE);
-
-  revalidatePath(buildAdminCoursePath(parsed.data.id));
-  return successState("Generamos una clave nueva. La anterior ya no sirve para inscribirse.");
-}
-
 export async function assignTeacher(_previousState: FormState, formData: FormData): Promise<FormState> {
   await requireRole("admin");
 

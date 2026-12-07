@@ -20,7 +20,7 @@ type AuthoredTable = "forum_topics" | "forum_posts";
 
 const SESSION_EXPIRED = errorState("Tu sesión venció. Volvé a iniciar sesión y probá de nuevo.");
 const NOT_FOUND = errorState("No encontramos ese foro o mensaje. Recargá la página y probá de nuevo.");
-const NOT_MEMBER = errorState("Solo los integrantes del curso pueden participar en el foro. Inscribite con la clave del curso.");
+const NOT_MEMBER = errorState("Solo los integrantes del curso pueden participar en el foro. Anotate desde la página del curso.");
 const NOT_AUTHOR = errorState("Solo podés eliminar tus propios mensajes.");
 
 async function findForumCourseId(supabase: SupabaseServerClient, forumId: string): Promise<string | null> {

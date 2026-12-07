@@ -5,7 +5,6 @@ import { AdminPage } from "@/components/admin/AdminPage";
 import { AdminPanel } from "@/components/admin/AdminPanel";
 import { ConfirmActionForm } from "@/components/admin/ConfirmActionForm";
 import { CourseEditForm } from "@/components/admin/CourseEditForm";
-import { CourseKeyPanel } from "@/components/admin/CourseKeyPanel";
 import { CourseMemberList } from "@/components/admin/CourseMemberList";
 import { CourseProfileAssignForm } from "@/components/admin/CourseProfileAssignForm";
 import { Button } from "@/components/ui/Button";
@@ -37,7 +36,7 @@ export default async function AdminCoursePage({ params }: AdminCoursePageProps) 
   const detail = await findCourseDetail(parsedId.data.id);
   if (!detail) notFound();
 
-  const { course, enrollmentKey, teachers, students } = detail;
+  const { course, teachers, students } = detail;
   const [assignableTeachers, enrollableStudents] = await Promise.all([
     listAssignableProfiles("docente", teachers.map((teacher) => teacher.id)),
     listAssignableProfiles("alumno", students.map((student) => student.id)),
@@ -57,12 +56,6 @@ export default async function AdminCoursePage({ params }: AdminCoursePageProps) 
       <AdminDetailLayout
         aside={
           <>
-            <AdminPanel
-              title="Clave de inscripción"
-              description="Los alumnos la usan para inscribirse solos. Si la regenerás, la anterior deja de servir."
-            >
-              <CourseKeyPanel courseId={course.id} enrollmentKey={enrollmentKey} />
-            </AdminPanel>
             <AdminPanel
               title="Eliminar curso"
               description="Borra el curso con sus inscripciones, docentes asignados y contenido. No se puede deshacer."
@@ -103,7 +96,7 @@ export default async function AdminCoursePage({ params }: AdminCoursePageProps) 
             />
           </div>
         </AdminPanel>
-        <AdminPanel title="Alumnos inscriptos" description="Se inscriben con la clave o los sumás vos desde acá.">
+        <AdminPanel title="Alumnos inscriptos" description="Se anotan solos desde el curso publicado o los sumás vos desde acá.">
           <div className="space-y-4">
             <CourseMemberList
               members={students}
@@ -111,7 +104,7 @@ export default async function AdminCoursePage({ params }: AdminCoursePageProps) 
               memberFieldName="studentId"
               removeAction={removeEnrollment}
               removeLabel="Quitar"
-              emptyMessage="Todavía no hay alumnos inscriptos. Compartí la clave o inscribí uno desde la lista de abajo."
+              emptyMessage="Todavía no hay alumnos inscriptos. Aparecen cuando se anotan desde el curso, o inscribí uno desde la lista de abajo."
             />
             <CourseProfileAssignForm
               action={enrollStudent}

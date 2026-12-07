@@ -20,7 +20,7 @@ El clean code se prioriza **siempre**, por encima de la velocidad o la convenien
 ## Estado del proyecto
 **Campus dinámico sobre Supabase** (Auth + Postgres con RLS + Storage + Realtime). Foco en Adultos.
 - **Usuarios**: no hay registro público. El admin crea las cuentas desde `/campus/admin/usuarios` (Supabase Auth + fila en `profiles` con el rol `admin` | `docente` | `alumno`). Una cuenta sin `profile` no puede usar nada. Primer admin: `pnpm create-admin --email … --name "…" --password "…"`.
-- **Cursos** = nivel + módulo (`courses.level_slug` + `module_number`). Los crea el admin, les asigna docentes y los publica. El alumno se inscribe con la **clave del curso**.
+- **Cursos** = nivel + módulo (`courses.level_slug` + `module_number`). Los crea el admin, les asigna docentes y los publica. El alumno se anota solo con un clic en el curso publicado (sin clave).
 - **Contenido del curso** lo cargan docentes/admin desde `/campus/[nivel]/[modulo]/gestionar`, estilo Moodle: cada sección tiene "+ Añadir una actividad o un recurso" con 4 tipos (Archivo, Foro, Tarea, Cuestionario). `resources` es la lista ordenada de ítems de una sección (`kind` file · link · game · quiz · assignment · forum, con `assignment_id`/`forum_id`). Links y juegos ya cargados se muestran, pero no se crean nuevos. Los alumnos lo ven en vivo (Realtime).
 - **Archivo vs Tarea**: el archivo se descarga; la tarea abre su espacio de entrega con `due_at` (fecha de entrega) y `cutoff_at` (fecha límite real: después no se acepta nada; vacía = no cierra). Entregar entre ambas fechas queda marcado fuera de término.
 - **Foros**: `forums` → `forum_topics` → `forum_posts`. Cualquier miembro abre temas y responde; borra el autor o el docente. El invitado no publica.
@@ -32,7 +32,7 @@ El clean code se prioriza **siempre**, por encima de la velocidad o la convenien
 - Esquema y políticas: `supabase/migrations/*.sql` (se aplican en orden en el SQL Editor o con `pnpm db:push`). Tipos: `types/database.ts` (regenerar con `pnpm db:types` si el proyecto está enlazado).
 - Clientes: `lib/supabase/server-client.ts` (Server Components/Actions, respeta RLS), `browser-client.ts` (Realtime y subidas), `admin-client.ts` (clave secreta, solo server, solo cuando RLS no alcanza: crear usuarios, leer cuestionarios para puntuar, guardar intentos).
 - `proxy.ts` refresca la sesión y redirige a `/acceso` sin sesión. La autorización real se hace en el server (`requireProfile`, `requireRole`, `getCourseAccess`) y en RLS.
-- En `courses` nunca `select("*")`: la columna `enrollment_key` no es legible. Usar `COURSE_SUMMARY_COLUMNS` y los rpc `course_enrollment_key` / `regenerate_enrollment_key` / `enroll_with_key`.
+- En `courses` usar `COURSE_SUMMARY_COLUMNS`. La inscripción del alumno pasa por el rpc `enroll_in_course`.
 - Los alumnos no leen `quizzes` (para no ver respuestas): el server arma preguntas sin claves y puntúa.
 - Archivos: buckets privados `course-materials` y `submissions` (50 MB por archivo). Se suben **directo del navegador** con URL firmada (`createSignedUploadUrl` + `uploadToSignedUrl`), nunca por Server Action. Se descargan con URLs firmadas.
 - Variables: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` (esta última nunca con prefijo `NEXT_PUBLIC_`).

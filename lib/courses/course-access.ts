@@ -4,7 +4,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server-client";
 import type { CurrentProfile } from "@/lib/auth/current-profile";
 import type { TableRow } from "@/types/database";
 
-export type CourseSummary = Omit<TableRow<"courses">, "enrollment_key">;
+export type CourseSummary = TableRow<"courses">;
 
 export interface CourseAccess {
   canManage: boolean;

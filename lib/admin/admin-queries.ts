@@ -22,7 +22,6 @@ export interface CourseWithCounts extends CourseSummary {
 
 export interface CourseDetail {
   course: CourseSummary;
-  enrollmentKey: string;
   teachers: AdminProfile[];
   students: AdminProfile[];
 }
@@ -116,10 +115,9 @@ async function listProfilesByIds(profileIds: string[]): Promise<AdminProfile[]> 
 
 export async function findCourseDetail(courseId: string): Promise<CourseDetail | null> {
   const supabase = await createSupabaseServerClient();
-  const [{ data: course }, { data: enrollmentKey }, { data: teacherRows }, { data: studentRows }] =
+  const [{ data: course }, { data: teacherRows }, { data: studentRows }] =
     await Promise.all([
       supabase.from("courses").select(COURSE_SUMMARY_COLUMNS).eq("id", courseId).maybeSingle(),
-      supabase.rpc("course_enrollment_key", { target_course_id: courseId }),
       supabase.from("course_teachers").select("teacher_id").eq("course_id", courseId),
       supabase.from("enrollments").select("student_id").eq("course_id", courseId),
     ]);
@@ -131,7 +129,7 @@ export async function findCourseDetail(courseId: string): Promise<CourseDetail |
     listProfilesByIds((studentRows ?? []).map((row) => row.student_id)),
   ]);
 
-  return { course, enrollmentKey: enrollmentKey ?? "", teachers, students };
+  return { course, teachers, students };
 }
 
 export async function listAssignableProfiles(

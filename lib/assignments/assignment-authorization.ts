@@ -24,7 +24,7 @@ export type StudentAuthorization =
 
 const SESSION_EXPIRED = errorState("Tu sesión venció. Volvé a iniciar sesión y probá de nuevo.");
 const NOT_FOUND = errorState("No encontramos esa entrega. Recargá la página y probá de nuevo.");
-const NOT_ENROLLED = errorState("Solo los alumnos inscriptos en el curso pueden entregar. Inscribite con la clave del curso.");
+const NOT_ENROLLED = errorState("Solo los alumnos inscriptos en el curso pueden entregar. Anotate desde la página del curso.");
 
 export async function authorizeAssignment(assignmentId: string): Promise<AssignmentAuthorization> {
   const supabase = await createSupabaseServerClient();

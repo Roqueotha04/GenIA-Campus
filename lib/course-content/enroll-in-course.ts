@@ -7,7 +7,6 @@ import { createSupabaseServerClient } from "@/lib/supabase/server-client";
 
 const enrollmentSchema = z.object({
   courseId: z.uuid(),
-  enrollmentKey: z.string().trim().min(1),
 });
 
 export async function enrollInCourse(
@@ -15,15 +14,16 @@ export async function enrollInCourse(
   formData: FormData,
 ): Promise<FormState> {
   const parsed = enrollmentSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return errorState("Ingresá la clave que te dio tu docente.");
+  if (!parsed.success) return errorState("No encontramos el curso. Volvé a Mis cursos y entrá de nuevo.");
 
   const supabase = await createSupabaseServerClient();
-  const { data: wasEnrolled, error } = await supabase.rpc("enroll_with_key", {
+  const { data: wasEnrolled, error } = await supabase.rpc("enroll_in_course", {
     target_course_id: parsed.data.courseId,
-    submitted_key: parsed.data.enrollmentKey,
   });
 
-  if (error || !wasEnrolled) return errorState("La clave no coincide. Pedísela a tu docente.");
+  if (error || !wasEnrolled) {
+    return errorState("No pudimos anotarte. El curso todavía no está publicado o se cerró; probá más tarde.");
+  }
 
   revalidatePath("/campus", "layout");
   return successState("Listo, ya estás anotado en el curso.");

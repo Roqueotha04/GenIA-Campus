@@ -41,7 +41,6 @@ export type Database = {
           module_number: number;
           title: string;
           description: string;
-          enrollment_key: string;
           is_published: boolean;
           created_at: string;
         };
@@ -51,7 +50,6 @@ export type Database = {
           module_number: number;
           title: string;
           description?: string;
-          enrollment_key?: string;
           is_published?: boolean;
           created_at?: string;
         };
@@ -384,12 +382,7 @@ export type Database = {
       is_enrolled: { Args: { target_course_id: string }; Returns: boolean };
       can_manage_course: { Args: { target_course_id: string }; Returns: boolean };
       can_view_course: { Args: { target_course_id: string }; Returns: boolean };
-      enroll_with_key: {
-        Args: { target_course_id: string; submitted_key: string };
-        Returns: boolean;
-      };
-      course_enrollment_key: { Args: { target_course_id: string }; Returns: string };
-      regenerate_enrollment_key: { Args: { target_course_id: string }; Returns: string };
+      enroll_in_course: { Args: { target_course_id: string }; Returns: boolean };
     };
     Enums: {
       user_role: "admin" | "docente" | "alumno";
